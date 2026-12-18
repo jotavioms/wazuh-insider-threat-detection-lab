@@ -4,6 +4,8 @@ title: Segurança contra ameaças internas em sistemas críticos
 description: Como a revisão de acessos e o monitoramento com Wazuh podem ajudar a identificar o uso indevido de privilégios em um servidor Linux.
 ---
 
+{% capture arquivos %}{{ site.github.repository_url }}/blob/{{ site.github.build_revision }}{% endcapture %}
+
 <h2 id="contexto">Uma conta nova no servidor</h2>
 
 Um analista de TI cria uma conta em um servidor crítico. Ele pode estar atendendo a uma solicitação aprovada ou dando acesso a um terceiro sem autorização. **Como a equipe de Segurança ficaria sabendo da criação da conta e onde poderia conferir quem autorizou o acesso?**
@@ -52,11 +54,11 @@ Escolhi o Wazuh pela experiência com a ferramenta durante a pós-graduação e 
 
 [![Fluxo da solução, desde a criação de uma conta no Ubuntu até a exibição do evento no dashboard](evidence/images/fluxo-da-solucao.png)](evidence/images/fluxo-da-solucao.png)
 
-*O diagrama ilustra a criação da conta `pentester` com nível 7. Na demonstração, a regra `5902` registrou a criação da conta `insider` com nível 8, o mínimo exigido pelo [monitor de criação de contas](configs/monitors/useradd.json).*
+*O diagrama ilustra a criação da conta `pentester` com nível 7. Na demonstração, a regra `5902` registrou a criação da conta `insider` com nível 8, o mínimo exigido pelo [monitor de criação de contas]({{ arquivos }}/configs/monitors/useradd.json).*
 
 <h2 id="monitoramento">Configuração dos alertas</h2>
 
-O [dashboard da Financeira S/A](configs/dashboards/financeira.ndjson) reúne quatro buscas para consulta pelas equipes de Segurança e Auditoria. Os monitores definem quais desses eventos justificam uma notificação.
+O [dashboard da Financeira S/A]({{ arquivos }}/configs/dashboards/financeira.ndjson) reúne quatro buscas para consulta pelas equipes de Segurança e Auditoria. Os monitores definem quais desses eventos justificam uma notificação.
 
 [![Dashboard em montagem com as quatro buscas e os eventos registrados em agosto](evidence/images/dashboard-financeira.png)](evidence/images/dashboard-financeira.png)
 
@@ -70,16 +72,16 @@ Para o envio de alertas, o monitor considera apenas os arquivos de contas e priv
 
 | Monitor | O que aciona o alerta | Frequência |
 | --- | --- | --- |
-| [Criação de conta](configs/monitors/useradd.json) | Regra `5902` com nível 8 ou superior. | 1 min |
-| [Uso de sudo](configs/monitors/sudo.json) | Regra `5402` com o decoder `sudo` e destino `root`. | 1 min |
-| [Arquivos críticos](configs/monitors/fim.json) | Criação, alteração ou exclusão de um dos cinco arquivos. | 5 min |
-| [SSH](configs/monitors/ssh.json) | Eventos do decoder `sshd` com nível 8 ou superior. | 1 min |
+| [Criação de conta]({{ arquivos }}/configs/monitors/useradd.json) | Regra `5902` com nível 8 ou superior. | 1 min |
+| [Uso de sudo]({{ arquivos }}/configs/monitors/sudo.json) | Regra `5402` com o decoder `sudo` e destino `root`. | 1 min |
+| [Arquivos críticos]({{ arquivos }}/configs/monitors/fim.json) | Criação, alteração ou exclusão de um dos cinco arquivos. | 5 min |
+| [SSH]({{ arquivos }}/configs/monitors/ssh.json) | Eventos do decoder `sshd` com nível 8 ou superior. | 1 min |
 
 Cada consulta cobre os últimos cinco minutos e basta uma ocorrência para gerar um alerta. As consultas feitas a cada minuto podem encontrar o mesmo evento várias vezes. Para evitar avisos repetidos, o intervalo mínimo entre notificações de cada monitor é de dez minutos.
 
 > **Por que uma alteração pode aparecer no painel antes da notificação?**
 >
-> A [configuração do agente](configs/agent.conf) permite registrar alterações em tempo real (`realtime`). Já o monitor de arquivos consulta os eventos a cada cinco minutos.
+> A [configuração do agente]({{ arquivos }}/configs/agent.conf) permite registrar alterações em tempo real (`realtime`). Já o monitor de arquivos consulta os eventos a cada cinco minutos.
 
 <details>
   <summary>Ver os quatro monitores ativos no laboratório</summary>
@@ -95,7 +97,7 @@ A autenticação SMTP do Gmail falhou nos testes de envio por e-mail. Como o obj
 
 ### Alteração de arquivos com sudo
 
-No Ubuntu, o comando `touch` atualizou a data de modificação de `/etc/passwd` e `/etc/ssh/sshd_config`. Nos <a href="evidence/eventos.json" data-source-lines="#L2-L89">registros do teste</a>, o FIM indica que só o atributo `mtime` mudou. O conteúdo dos dois arquivos permaneceu intacto.
+No Ubuntu, o comando `touch` atualizou a data de modificação de `/etc/passwd` e `/etc/ssh/sshd_config`. Nos [registros do teste]({{ arquivos }}/evidence/eventos.json#L2-L89), o FIM indica que só o atributo `mtime` mudou. O conteúdo dos dois arquivos permaneceu intacto.
 
 ![Terminal do Ubuntu com os dois comandos touch](evidence/terminal.png)
 
@@ -103,11 +105,11 @@ O painel mostra dois alertas. Um indica alterações nos arquivos monitorados. O
 
 [![Painel do Wazuh com os alertas de sudo e FIM](evidence/alertas.png)](evidence/alertas.png)
 
-À primeira vista, os dois alertas parecem ter origem nos comandos da tela. Os horários das [notificações](evidence/webhook.txt) mostram que a mensagem de `sudo` chegou às 02:14:06, cinco segundos **antes** do primeiro `touch`. A mensagem de FIM chegou às 02:18:06 e informou duas ocorrências.
+À primeira vista, os dois alertas parecem ter origem nos comandos da tela. Os horários das [notificações]({{ arquivos }}/evidence/webhook.txt) mostram que a mensagem de `sudo` chegou às 02:14:06, cinco segundos **antes** do primeiro `touch`. A mensagem de FIM chegou às 02:18:06 e informou duas ocorrências.
 
 ### Criação de conta no Ubuntu
 
-Na demonstração, o Wazuh registrou a criação da conta `insider` às 18h11 e o <a href="evidence/alertas.csv" data-source-lines="?plain=1#L10">alerta do monitor</a> às 18h12. A <a href="#demonstracao" data-video-time="239">notificação exibida no vídeo</a> informa o nome do monitor, o intervalo da consulta e o total de ocorrências. Para identificar a conta, a equipe pode consultar o campo `data.dstuser` no <a href="evidence/eventos.json" data-source-lines="#L90-L106">evento de criação</a>.
+Na demonstração, o Wazuh registrou a criação da conta `insider` às 18h11 e o [alerta do monitor]({{ arquivos }}/evidence/alertas.csv?plain=1#L10) às 18h12. A <a href="#demonstracao" data-video-time="239">notificação exibida no vídeo</a> informa o nome do monitor, o intervalo da consulta e o total de ocorrências. Para identificar a conta, a equipe pode consultar o campo `data.dstuser` no [evento de criação]({{ arquivos }}/evidence/eventos.json#L90-L106).
 
 <p class="conclusao"><strong>Quem autorizou a criação da conta?</strong> O alerta confirma a criação da conta. Para avaliar se o acesso era legítimo, a equipe de Segurança precisaria localizar o pedido, conferir a aprovação e comparar as permissões concedidas com a justificativa. Essa consulta faz parte do processo proposto e ficou fora da automação testada.</p>
 

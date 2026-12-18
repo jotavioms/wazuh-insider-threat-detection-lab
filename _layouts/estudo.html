@@ -7,7 +7,7 @@
   <title>{{ page.title | escape }}</title>
   <link rel="stylesheet" href="assets/estudo.css">
 </head>
-<body id="inicio" data-repository="{{ site.github.repository_url }}" data-revision="{{ site.github.build_revision }}">
+<body id="inicio">
   <a class="skip" href="#contexto">Ir para o estudo</a>
   <header>
     <div class="wrap">
@@ -45,6 +45,7 @@
       {{ content }}
     </main>
   </div>
+  {% capture arquivos %}{{ site.github.repository_url }}/blob/{{ site.github.build_revision }}{% endcapture %}
   <footer>
     <div class="wrap">
       <div class="profiles">
@@ -54,25 +55,15 @@
       </div>
       <div>
         <p class="kicker">Projeto</p>
-        <a href="README.md">README e configurações</a>
-        <a href="evidence/eventos.json">Eventos (JSON)</a>
-        <a href="evidence/alertas.csv">Alertas (CSV)</a>
-        <a href="evidence/webhook.txt">Notificações (TXT)</a>
+        <a href="{{ site.github.repository_url }}#readme">README e configurações</a>
+        <a href="{{ arquivos }}/evidence/eventos.json">Eventos (JSON)</a>
+        <a href="{{ arquivos }}/evidence/alertas.csv">Alertas (CSV)</a>
+        <a href="{{ arquivos }}/evidence/webhook.txt">Notificações (TXT)</a>
       </div>
       <a href="#inicio">Voltar ao início ↑</a>
     </div>
   </footer>
   <script>
-    const { repository, revision } = document.body.dataset;
-    if (repository && revision) {
-      const files = document.querySelectorAll('a[href^="configs/"], a[href^="evidence/"], a[href="README.md"]');
-      for (const link of files) {
-        if (link.querySelector('img') || link.pathname.endsWith('.mp4')) continue;
-        const file = link.getAttribute('href');
-        link.href = file === 'README.md' ? repository + '#readme' : repository + '/blob/' + revision + '/' + file + (link.dataset.sourceLines || '');
-      }
-    }
-
     const demo = document.querySelector('#demonstracao video');
     document.querySelectorAll('[data-video-time]').forEach(link => {
       link.addEventListener('click', () => {
