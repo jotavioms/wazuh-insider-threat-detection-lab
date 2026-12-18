@@ -1,0 +1,173 @@
+[
+  {
+    "timestamp": "2025-08-17T05:14:11.097+0000",
+    "agent": {
+      "name": "osboxes"
+    },
+    "rule": {
+      "id": "550",
+      "level": 7,
+      "description": "Integrity checksum changed."
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "syscheck": {
+      "path": "/etc/passwd",
+      "event": "modified",
+      "changed_attributes": [
+        "mtime"
+      ],
+      "mtime_before": "2025-08-13T00:16:20",
+      "mtime_after": "2025-08-17T05:14:11",
+      "sha256_after": "3ff76b9dce4ec5a44d2c6a1c690afd555e653ea9463552727a994d53719df5aa",
+      "diff": "No content changes were found for this file."
+    }
+  },
+  {
+    "timestamp": "2025-08-17T05:14:11.433+0000",
+    "agent": {
+      "name": "osboxes"
+    },
+    "rule": {
+      "id": "5402",
+      "level": 3,
+      "description": "Successful sudo to ROOT executed."
+    },
+    "decoder": {
+      "name": "sudo"
+    },
+    "data": {
+      "srcuser": "osboxes",
+      "dstuser": "root",
+      "command": "/usr/bin/touch /etc/passwd"
+    }
+  },
+  {
+    "timestamp": "2025-08-17T05:14:37.628+0000",
+    "agent": {
+      "name": "osboxes"
+    },
+    "rule": {
+      "id": "550",
+      "level": 7,
+      "description": "Integrity checksum changed."
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "syscheck": {
+      "path": "/etc/ssh/sshd_config",
+      "event": "modified",
+      "changed_attributes": [
+        "mtime"
+      ],
+      "mtime_before": "2025-08-13T00:39:29",
+      "mtime_after": "2025-08-17T05:14:37",
+      "sha256_after": "590d5ba6e45b15dade002e45aa47f213963fc6572940dd44e14a8d4d9086edd9",
+      "diff": "No content changes were found for this file."
+    }
+  },
+  {
+    "timestamp": "2025-08-17T05:14:39.456+0000",
+    "agent": {
+      "name": "osboxes"
+    },
+    "rule": {
+      "id": "5402",
+      "level": 3,
+      "description": "Successful sudo to ROOT executed."
+    },
+    "decoder": {
+      "name": "sudo"
+    },
+    "data": {
+      "srcuser": "osboxes",
+      "dstuser": "root",
+      "command": "/usr/bin/touch /etc/ssh/sshd_config"
+    }
+  },
+  {
+    "timestamp": "2025-09-01T21:11:27.027+0000",
+    "agent": {
+      "name": "osboxes"
+    },
+    "rule": {
+      "id": "5902",
+      "level": 8,
+      "description": "New user added to the system."
+    },
+    "decoder": {
+      "name": "useradd"
+    },
+    "data": {
+      "dstuser": "insider"
+    }
+  },
+  {
+    "timestamp": "2025-09-01T21:12:41.103+0000",
+    "agent": {
+      "name": "osboxes"
+    },
+    "rule": {
+      "id": "5402",
+      "level": 3,
+      "description": "Successful sudo to ROOT executed."
+    },
+    "decoder": {
+      "name": "sudo"
+    },
+    "data": {
+      "srcuser": "osboxes",
+      "dstuser": "root",
+      "command": "/usr/bin/nano /etc/ssh/sshd_config"
+    }
+  },
+  {
+    "timestamp": "2025-09-01T21:13:06.771+0000",
+    "agent": {
+      "name": "osboxes"
+    },
+    "rule": {
+      "id": "550",
+      "level": 7,
+      "description": "Integrity checksum changed."
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "syscheck": {
+      "path": "/etc/ssh/sshd_config",
+      "event": "modified",
+      "changed_attributes": [
+        "size",
+        "mtime",
+        "md5",
+        "sha1",
+        "sha256"
+      ],
+      "mtime_before": "2025-08-17T05:14:37",
+      "mtime_after": "2025-09-01T21:13:06",
+      "sha256_before": "590d5ba6e45b15dade002e45aa47f213963fc6572940dd44e14a8d4d9086edd9",
+      "sha256_after": "8579dd6d4460b2c14860327a5b8288630501ac5bcab3f0f0699e27407c196c7a",
+      "diff": "124a125\n> # Vou abrir um shell reverso aqui depois\n"
+    }
+  },
+  {
+    "timestamp": "2025-09-01T21:14:10.683+0000",
+    "agent": {
+      "name": "wazuh-server"
+    },
+    "rule": {
+      "id": "5712",
+      "level": 10,
+      "description": "sshd: brute force trying to get access to the system. Non existent user."
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "data": {
+      "srcuser": "insider"
+    }
+  }
+]

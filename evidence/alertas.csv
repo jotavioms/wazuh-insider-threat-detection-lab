@@ -1,0 +1,13 @@
+inicio_local,fim_local,monitor,trigger,severidade_trigger,estado
+2025-08-17 00:52,2025-08-17 02:05,Evento Critico - SSH Brute Force,EventoCritico,1,Completed
+2025-08-17 01:40,2025-08-17 02:05,Evento Critico - Criação de Usuário,Criação-Escalação Usuário ABOVE 0,2,Completed
+2025-08-17 01:45,2025-08-17 02:05,Evento Crítico - Escalação de Privilégio,Escalação ABOVE 0,3,Completed
+2025-08-17 02:14,2025-08-17 02:20,Evento Crítico - Escalação de Privilégio,Escalação ABOVE 0,3,Completed
+2025-08-17 02:18,2025-08-17 02:23,Evento Crítico - File Integrity Monitor,FIM ABOVE 0,1,Completed
+2025-09-01 01:02,2025-09-01 01:04,Evento Critico - SSH Brute Force,Brute Force SSH ABOVE 0,1,Completed
+2025-09-01 01:02,2025-09-01 01:03,Evento Crítico - Escalação de Privilégio,Escalação ABOVE 0,3,Completed
+2025-09-01 01:04,2025-09-01 18:04,Evento Crítico - Escalação de Privilégio,Escalação ABOVE 0,3,Completed
+2025-09-01 18:12,2025-09-01 18:17,Evento Critico - Criação de Usuário,Criação-Escalação Usuário ABOVE 0,2,Completed
+2025-09-01 18:12,2025-09-01 18:18,Evento Crítico - Escalação de Privilégio,Escalação ABOVE 0,3,Completed
+2025-09-01 18:14,2025-09-01 18:20,Evento Critico - SSH Brute Force,Brute Force SSH ABOVE 0,1,Completed
+2025-09-01 18:16,2025-09-01 18:21,Evento Crítico - File Integrity Monitor,FIM ABOVE 0,1,Completed

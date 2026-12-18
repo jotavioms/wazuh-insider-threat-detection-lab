@@ -1,0 +1,154 @@
+{
+  "name": "Evento Crítico - File Integrity Monitor",
+  "type": "monitor",
+  "monitor_type": "query_level_monitor",
+  "enabled": false,
+  "schedule": {
+    "period": {
+      "unit": "MINUTES",
+      "interval": 5
+    }
+  },
+  "inputs": [
+    {
+      "search": {
+        "indices": [
+          "wazuh-alerts-*"
+        ],
+        "query": {
+          "size": 0,
+          "query": {
+            "bool": {
+              "filter": [
+                {
+                  "range": {
+                    "@timestamp": {
+                      "from": "now-5m",
+                      "to": "now",
+                      "include_lower": true,
+                      "include_upper": true,
+                      "boost": 1
+                    }
+                  }
+                },
+                {
+                  "terms": {
+                    "syscheck.event": [
+                      "modified",
+                      "added",
+                      "deleted"
+                    ],
+                    "boost": 1
+                  }
+                },
+                {
+                  "terms": {
+                    "syscheck.path": [
+                      "/etc/hosts",
+                      "/etc/passwd",
+                      "/etc/shadow",
+                      "/etc/ssh/sshd_config",
+                      "/etc/sudoers"
+                    ],
+                    "boost": 1
+                  }
+                }
+              ],
+              "must_not": [
+                {
+                  "wildcard": {
+                    "syscheck.path.keyword": {
+                      "wildcard": "*/cups/*",
+                      "boost": 1
+                    }
+                  }
+                }
+              ],
+              "adjust_pure_negative": true,
+              "boost": 1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "query_level_trigger": {
+        "name": "FIM ABOVE 0",
+        "severity": "1",
+        "condition": {
+          "script": {
+            "source": "ctx.results[0].hits.total.value > 0",
+            "lang": "painless"
+          }
+        },
+        "actions": [
+          {
+            "name": "Webhook SOC",
+            "destination_id": "SUBSTITUIR_PELO_ID_DO_CANAL",
+            "message_template": {
+              "source": "[Financeira S.A] ⚠️ Evento crítico – FIM\nMonitor: {{ctx.monitor.name}}\nTrigger: {{ctx.trigger.name}}\nSeveridade: {{ctx.trigger.severity}}\nJanela: {{ctx.periodStart}} → {{ctx.periodEnd}}\n\nTotal de ocorrências na janela: {{ctx.results.0.hits.total.value}}",
+              "lang": "mustache"
+            },
+            "throttle_enabled": true,
+            "subject_template": {
+              "source": "Alerting Notification action",
+              "lang": "mustache"
+            },
+            "throttle": {
+              "value": 10,
+              "unit": "MINUTES"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "ui_metadata": {
+    "schedule": {
+      "timezone": null,
+      "frequency": "interval",
+      "period": {
+        "unit": "MINUTES",
+        "interval": 5
+      },
+      "daily": 0,
+      "weekly": {
+        "tue": false,
+        "wed": false,
+        "thur": false,
+        "sat": false,
+        "fri": false,
+        "mon": false,
+        "sun": false
+      },
+      "monthly": {
+        "type": "day",
+        "day": 1
+      },
+      "cronExpression": "0 */1 * * *"
+    },
+    "monitor_type": "query_level_monitor",
+    "search": {
+      "searchType": "query",
+      "timeField": "@timestamp",
+      "aggregations": [],
+      "groupBy": [],
+      "bucketValue": 7,
+      "bucketUnitOfTime": "d",
+      "filters": [
+        {
+          "fieldName": [
+            {
+              "label": "syscheck.event",
+              "type": "keyword"
+            }
+          ],
+          "fieldValue": "modified",
+          "operator": "is"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+Webhook.site, 17/08/2025 (UTC-3)
+Transcrição dos campos visíveis nas duas capturas do relatório do TCC.
+O endereço do webhook, os IPs e os identificadores das requisições foram omitidos.
+Os horários das janelas no corpo das mensagens estão em UTC.
+
+02:14:06  POST
+Monitor: Evento Crítico - Escalação de Privilégio
+Trigger: Escalação ABOVE 0
+Severidade: 3
+Janela: 2025-08-17T05:13:05.695Z → 2025-08-17T05:14:05.695Z
+Total de ocorrências na janela: 2
+
+02:18:06  POST
+Monitor: Evento Crítico - File Integrity Monitor
+Trigger: FIM ABOVE 0
+Severidade: 1
+Janela: 2025-08-17T05:13:05.697Z → 2025-08-17T05:18:05.697Z
+Total de ocorrências na janela: 2

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 440 420">
+  <defs>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="0.95" fill="#7896b9" opacity=".36"/>
+    </pattern>
+    <radialGradient id="halo">
+      <stop stop-color="#ff4338" stop-opacity=".58"/>
+      <stop offset=".57" stop-color="#eb344a" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#ff2844" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="steel" x1=".1" x2=".64" y2="1">
+      <stop stop-color="#7d9dbd"/><stop offset=".42" stop-color="#3a536f"/><stop offset="1" stop-color="#16283f"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".48" y2="1">
+      <stop stop-color="#c0ddf4"/><stop offset="1" stop-color="#3f627c" stop-opacity=".5"/>
+    </linearGradient>
+    <linearGradient id="red" x1=".18" x2=".8" y2="1">
+      <stop stop-color="#ffb493"/><stop offset=".34" stop-color="#ff6154"/><stop offset=".7" stop-color="#e42f42"/><stop offset="1" stop-color="#7d102b"/>
+    </linearGradient>
+    <linearGradient id="light" x2=".6" y2="1">
+      <stop stop-color="#fff3dc"/><stop offset="1" stop-color="#ff5050"/>
+    </linearGradient>
+    <linearGradient id="scan">
+      <stop stop-color="#ff6455" stop-opacity="0"/><stop offset=".5" stop-color="#ffd6bd"/><stop offset="1" stop-color="#ff6455" stop-opacity="0"/>
+    </linearGradient>
+    <g id="person">
+      <circle cy="-18" r="15"/>
+      <path d="M-26 22Q-26 5-11 1Q0 6 11 1Q26 5 26 22V26Q26 30 22 30H-22Q-26 30-26 26Z"/>
+    </g>
+    <g id="row">
+      <use xlink:href="#person" x="-90"/><use xlink:href="#person"/><use xlink:href="#person" x="90"/>
+    </g>
+  </defs>
+  <rect x="6" y="6" width="428" height="408" rx="155" fill="url(#grid)"/>
+  <g transform="translate(220 210)">
+    <g stroke="#425474" fill="none">
+      <circle r="192" stroke-dasharray="1 6"/><circle r="142" opacity=".42"/>
+      <path d="M-196 0h392M0-190v380" stroke-dasharray="3 7"/>
+    </g>
+    <g fill="url(#steel)" stroke="url(#rim)" stroke-width="1.7">
+      <g opacity=".42">
+        <use xlink:href="#row" transform="translate(0 -157) scale(.64)"/>
+        <use xlink:href="#row" transform="translate(0 157) scale(.64)"/>
+      </g>
+      <g opacity=".85">
+        <use xlink:href="#row" transform="translate(0 -94) scale(.88)"/>
+        <use xlink:href="#row" transform="translate(0 94) scale(.88)"/>
+        <use xlink:href="#person" x="-102"/><use xlink:href="#person" x="102"/>
+      </g>
+      <g opacity=".44">
+        <use xlink:href="#person" transform="translate(-146 -71) scale(.62)"/>
+        <use xlink:href="#person" transform="translate(146 -71) scale(.62)"/>
+        <use xlink:href="#person" transform="translate(-146 71) scale(.62)"/>
+        <use xlink:href="#person" transform="translate(146 71) scale(.62)"/>
+        <use xlink:href="#person" transform="translate(-176 0) scale(.62)"/>
+        <use xlink:href="#person" transform="translate(176 0) scale(.62)"/>
+      </g>
+    </g>
+    <circle r="126" fill="url(#halo)"/>
+    <path d="M-53-33v-21h21m64 0h21v21m0 66v21H32m-64 0h-21V33" fill="none" stroke="#ff7867" stroke-width="2.5"/>
+    <use xlink:href="#person" transform="scale(1.4)" fill="url(#red)" stroke="url(#light)" stroke-width="1.3"/>
+    <path d="M-126-6H126" stroke="url(#scan)" stroke-width="2"/>
+    <g transform="translate(40 34)" stroke-linejoin="round">
+      <path d="M0-23 24 18H-24Z" fill="#240e1c" stroke="#ff8973" stroke-width="3.7"/>
+      <path d="M0-8V3" stroke="#ffe6dc" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cy="11" r="2.5" fill="#ffe6dc"/>
+    </g>
+  </g>
+</svg>

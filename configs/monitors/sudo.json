@@ -1,0 +1,154 @@
+{
+  "name": "Evento Crítico - Escalação de Privilégio",
+  "type": "monitor",
+  "monitor_type": "query_level_monitor",
+  "enabled": false,
+  "schedule": {
+    "period": {
+      "unit": "MINUTES",
+      "interval": 1
+    }
+  },
+  "inputs": [
+    {
+      "search": {
+        "indices": [
+          "wazuh-alerts-*"
+        ],
+        "query": {
+          "size": 0,
+          "aggregations": {},
+          "query": {
+            "bool": {
+              "filter": [
+                {
+                  "range": {
+                    "@timestamp": {
+                      "gte": "{{period_end}}||-5m",
+                      "lte": "{{period_end}}",
+                      "format": "epoch_millis"
+                    }
+                  }
+                },
+                {
+                  "term": {
+                    "rule.id": "5402"
+                  }
+                },
+                {
+                  "term": {
+                    "decoder.name": "sudo"
+                  }
+                },
+                {
+                  "term": {
+                    "data.dstuser": "root"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "query_level_trigger": {
+        "name": "Escalação ABOVE 0",
+        "severity": "3",
+        "condition": {
+          "script": {
+            "source": "ctx.results[0].hits.total.value > 0",
+            "lang": "painless"
+          }
+        },
+        "actions": [
+          {
+            "name": "Webhook SOC",
+            "destination_id": "SUBSTITUIR_PELO_ID_DO_CANAL",
+            "message_template": {
+              "source": "[Financeira S.A] ⚠️ Evento crítico – Escalação de Privilégio\n\nMonitor: {{ctx.monitor.name}}\nTrigger: {{ctx.trigger.name}}\nSeveridade: {{ctx.trigger.severity}}\nJanela: {{ctx.periodStart}} → {{ctx.periodEnd}}\n\nTotal de ocorrências na janela: {{ctx.results.0.hits.total.value}}",
+              "lang": "mustache"
+            },
+            "throttle_enabled": true,
+            "subject_template": {
+              "source": "Alerting Notification action",
+              "lang": "mustache"
+            },
+            "throttle": {
+              "value": 10,
+              "unit": "MINUTES"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "ui_metadata": {
+    "schedule": {
+      "timezone": null,
+      "frequency": "interval",
+      "period": {
+        "unit": "MINUTES",
+        "interval": 1
+      },
+      "daily": 0,
+      "weekly": {
+        "tue": false,
+        "wed": false,
+        "thur": false,
+        "sat": false,
+        "fri": false,
+        "mon": false,
+        "sun": false
+      },
+      "monthly": {
+        "type": "day",
+        "day": 1
+      },
+      "cronExpression": "0 */1 * * *"
+    },
+    "monitor_type": "query_level_monitor",
+    "search": {
+      "searchType": "graph",
+      "timeField": "@timestamp",
+      "aggregations": [],
+      "groupBy": [],
+      "bucketValue": 5,
+      "bucketUnitOfTime": "m",
+      "filters": [
+        {
+          "fieldName": [
+            {
+              "label": "rule.id",
+              "type": "keyword"
+            }
+          ],
+          "fieldValue": "5402",
+          "operator": "is"
+        },
+        {
+          "fieldName": [
+            {
+              "label": "decoder.name",
+              "type": "keyword"
+            }
+          ],
+          "fieldValue": "sudo",
+          "operator": "is"
+        },
+        {
+          "fieldName": [
+            {
+              "label": "data.dstuser",
+              "type": "keyword"
+            }
+          ],
+          "fieldValue": "root",
+          "operator": "is"
+        }
+      ]
+    }
+  }
+}
