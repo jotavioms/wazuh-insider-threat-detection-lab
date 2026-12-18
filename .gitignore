@@ -1,1 +1,12 @@
 /previa-pages.html
+/_site/
+/.jekyll-cache/
+/.jekyll-metadata
+.env
+.env.*
+!.env.example
+client.keys
+*.key
+*.pem
+*.p12
+*.pfx

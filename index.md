@@ -12,13 +12,15 @@ Um analista de TI cria uma conta em um servidor crítico. Ele pode estar atenden
 
 Foi a partir desse tipo de situação que desenvolvi meu trabalho de conclusão de curso sobre *insider threats*. O cenário é o da Financeira S/A, uma empresa fictícia que intermedeia operações financeiras entre clientes e instituições governamentais.
 
+No laboratório, **o Wazuh detectou a criação de uma conta no Ubuntu e enviou um aviso por webhook**. Para saber se a criação havia sido autorizada, a equipe ainda precisaria consultar o registro de aprovação.
+
 <figure class="demo" id="demonstracao" tabindex="-1">
   <video controls playsinline preload="metadata" width="1920" height="1080" poster="evidence/images/demonstracao.jpg" aria-label="Demonstração da criação de uma conta no Ubuntu, do monitoramento no Wazuh e das notificações por webhook" aria-describedby="legenda-demo">
     <source src="evidence/demonstracao.mp4" type="video/mp4">
   </video>
   <figcaption id="legenda-demo">
     <strong>Demonstração</strong>
-    <a href="evidence/demonstracao.mp4" target="_blank" rel="noopener">Abrir vídeo em outra aba ↗</a>
+    <a href="evidence/demonstracao.mp4" target="_blank" rel="noopener noreferrer">Abrir vídeo em outra aba ↗</a>
   </figcaption>
 </figure>
 
@@ -52,15 +54,13 @@ Escolhi o Wazuh pela experiência com a ferramenta durante a pós-graduação e 
   <a href="evidence/images/decisao-poc.png"><img src="evidence/images/decisao-poc.png" alt="Diagrama original de escolha da ferramenta com as necessidades da PoC e as alternativas Wazuh e AuditD"></a>
 </details>
 
-[![Fluxo da solução, desde a criação de uma conta no Ubuntu até a exibição do evento no dashboard](evidence/images/fluxo-da-solucao.png)](evidence/images/fluxo-da-solucao.png)
-
-*O diagrama ilustra a criação da conta `pentester` com nível 7. Na demonstração, a regra `5902` registrou a criação da conta `insider` com nível 8, o mínimo exigido pelo [monitor de criação de contas]({{ arquivos }}/configs/monitors/useradd.json).*
+[![Criação da conta insider no Ubuntu e registro do evento pela regra 5902 do Wazuh, com nível 8](evidence/images/fluxo-da-solucao.png)](evidence/images/fluxo-da-solucao.png)
 
 <h2 id="monitoramento">Configuração dos alertas</h2>
 
-O [dashboard da Financeira S/A]({{ arquivos }}/configs/dashboards/financeira.ndjson) reúne quatro buscas para consulta pelas equipes de Segurança e Auditoria. Os monitores definem quais desses eventos justificam uma notificação.
+A [configuração do dashboard]({{ arquivos }}/configs/dashboards/financeira.ndjson) da Financeira S/A reúne quatro buscas para Segurança e Auditoria. A captura abaixo mostra o painel durante a montagem.
 
-[![Dashboard em montagem com as quatro buscas e os eventos registrados em agosto](evidence/images/dashboard-financeira.png)](evidence/images/dashboard-financeira.png)
+[![Captura do dashboard durante a montagem, com quatro buscas e eventos de agosto](evidence/images/dashboard-financeira.png)](evidence/images/dashboard-financeira.png)
 
 ### Filtros para alterações em arquivos
 
@@ -70,21 +70,23 @@ Para o envio de alertas, o monitor considera apenas os arquivos de contas e priv
 
 ### Critérios de cada monitor
 
-| Monitor | O que aciona o alerta | Frequência |
+| Monitor (JSON) | O que aciona o alerta | Frequência |
 | --- | --- | --- |
 | [Criação de conta]({{ arquivos }}/configs/monitors/useradd.json) | Regra `5902` com nível 8 ou superior. | 1 min |
 | [Uso de sudo]({{ arquivos }}/configs/monitors/sudo.json) | Regra `5402` com o decoder `sudo` e destino `root`. | 1 min |
 | [Arquivos críticos]({{ arquivos }}/configs/monitors/fim.json) | Criação, alteração ou exclusão de um dos cinco arquivos. | 5 min |
 | [SSH]({{ arquivos }}/configs/monitors/ssh.json) | Eventos do decoder `sshd` com nível 8 ou superior. | 1 min |
 
-Cada consulta cobre os últimos cinco minutos e basta uma ocorrência para gerar um alerta. As consultas feitas a cada minuto podem encontrar o mesmo evento várias vezes. Para evitar avisos repetidos, o intervalo mínimo entre notificações de cada monitor é de dez minutos.
+Cada consulta cobre os últimos cinco minutos e basta uma ocorrência para gerar um alerta. Como os monitores que rodam a cada minuto podem encontrar o mesmo evento várias vezes, o intervalo mínimo entre notificações de cada monitor ficou em dez minutos.
+
+Esse intervalo reduz os avisos repetidos, mas uma segunda conta criada nesse período pode ficar sem aviso próprio. O Wazuh continua registrando os eventos para consulta.
 
 > **Por que uma alteração pode aparecer no painel antes da notificação?**
 >
 > A [configuração do agente]({{ arquivos }}/configs/agent.conf) permite registrar alterações em tempo real (`realtime`). Já o monitor de arquivos consulta os eventos a cada cinco minutos.
 
 <details>
-  <summary>Ver os quatro monitores ativos no laboratório</summary>
+  <summary>Captura de tela dos quatro monitores durante os testes</summary>
   <a href="evidence/images/monitores-wazuh.png"><img src="evidence/images/monitores-wazuh.png" alt="Tela do Wazuh com os quatro monitores habilitados no ambiente original"></a>
   <p>As cópias disponíveis no repositório estão desativadas e sem o identificador do canal original.</p>
 </details>
@@ -95,22 +97,42 @@ A autenticação SMTP do Gmail falhou nos testes de envio por e-mail. Como o obj
 
 <h2 id="evidencias">Resultados dos testes</h2>
 
+Os resultados abaixo vêm de duas sessões de teste, com horários apresentados no fuso de Brasília (UTC−3).
+
 ### Alteração de arquivos com sudo
 
-No Ubuntu, o comando `touch` atualizou a data de modificação de `/etc/passwd` e `/etc/ssh/sshd_config`. Nos [registros do teste]({{ arquivos }}/evidence/eventos.json#L2-L89), o FIM indica que só o atributo `mtime` mudou. O conteúdo dos dois arquivos permaneceu intacto.
+Em 17 de agosto de 2025, o comando `touch` atualizou a data de modificação de `/etc/passwd` e `/etc/ssh/sshd_config`. Nos [registros do teste]({{ arquivos }}/evidence/eventos.json#L2-L89), o FIM indica que só o atributo `mtime` mudou. O conteúdo dos dois arquivos permaneceu intacto.
 
 ![Terminal do Ubuntu com os dois comandos touch](evidence/terminal.png)
 
-O painel mostra dois alertas. Um indica alterações nos arquivos monitorados. O outro, chamado “Escalação de Privilégio”, registra o uso de `sudo` para executar comandos como `root`.
+“Escalação de Privilégio” é o nome original do monitor de `sudo` no TCC. A regra `5402` registra a execução bem-sucedida de um comando como `root`. Uma atividade administrativa autorizada também atende a esse critério.
 
 [![Painel do Wazuh com os alertas de sudo e FIM](evidence/alertas.png)](evidence/alertas.png)
 
-À primeira vista, os dois alertas parecem ter origem nos comandos da tela. Os horários das [notificações]({{ arquivos }}/evidence/webhook.txt) mostram que a mensagem de `sudo` chegou às 02:14:06, cinco segundos **antes** do primeiro `touch`. A mensagem de FIM chegou às 02:18:06 e informou duas ocorrências.
+Segundo a [transcrição das notificações]({{ arquivos }}/evidence/webhook.txt), o aviso de `sudo` chegou às 02:14:06, **cinco segundos antes do primeiro `touch`**. A consulta cobriu os cinco minutos até as 02:14:05 e encontrou duas ocorrências. Os registros disponíveis não permitem identificar quais comandos geraram o aviso.
 
-### Criação de conta no Ubuntu
+Às 02:18:06, o webhook recebeu a notificação de FIM com duas ocorrências, número compatível com as alterações nos dois arquivos.
 
-Na demonstração, o Wazuh registrou a criação da conta `insider` às 18h11 e o [alerta do monitor]({{ arquivos }}/evidence/alertas.csv?plain=1#L10) às 18h12. A <a href="#demonstracao" data-video-time="239">notificação exibida no vídeo</a> informa o nome do monitor, o intervalo da consulta e o total de ocorrências. Para identificar a conta, a equipe pode consultar o campo `data.dstuser` no [evento de criação]({{ arquivos }}/evidence/eventos.json#L90-L106).
+<h3 id="conta">Criação de conta no Ubuntu</h3>
 
-<p class="conclusao"><strong>Quem autorizou a criação da conta?</strong> O alerta confirma a criação da conta. Para avaliar se o acesso era legítimo, a equipe de Segurança precisaria localizar o pedido, conferir a aprovação e comparar as permissões concedidas com a justificativa. Essa consulta faz parte do processo proposto e ficou fora da automação testada.</p>
+Na demonstração de 1º de setembro de 2025, o Wazuh registrou a criação da conta às 18h11 e o [registro do alerta]({{ arquivos }}/evidence/alertas.csv?plain=1#L10) às 18h12. A notificação informa o total de ocorrências. O campo `data.dstuser` do evento identifica a conta.
+
+<figure class="registro">
+  <figcaption>Campos da <a href="#demonstracao" data-video-time="239">notificação no vídeo</a></figcaption>
+  <pre><code>Monitor: Evento Critico - Criação de Usuário
+Total de ocorrências na janela: 1</code></pre>
+</figure>
+
+<figure class="registro">
+  <figcaption>Trecho do <a href="{{ arquivos }}/evidence/eventos.json#L90-L106">evento em JSON</a></figcaption>
+  <pre><code>"decoder": { "name": "useradd" },
+"data": { "dstuser": "insider" }</code></pre>
+</figure>
+
+<h3 id="conclusao">Conclusão</h3>
+
+<p class="conclusao"><strong>Quem autorizou a criação da conta?</strong> O Wazuh identificou a conta <code>insider</code>, mas a aprovação ficou fora da automação. No processo proposto, a equipe de Segurança usaria o nome da conta para localizar o pedido, conferir quem o aprovou e comparar as permissões concedidas com a justificativa.</p>
+
+O teste com `sudo` mostrou como a proximidade dos horários pode levar a equipe a associar um aviso ao comando errado. Se repetisse o teste, incluiria na mensagem um link para consultar no Wazuh os eventos daquele intervalo, com os mesmos filtros do monitor.
 
 <a class="back-to-demo" href="#demonstracao">Voltar à demonstração ↑</a>

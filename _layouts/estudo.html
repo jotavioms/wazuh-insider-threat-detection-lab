@@ -2,10 +2,13 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{{ page.description | escape }}">
   <title>{{ page.title | escape }}</title>
   <link rel="stylesheet" href="assets/estudo.css">
+  <script src="assets/estudo.js" defer></script>
 </head>
 <body id="inicio">
   <a class="skip" href="#contexto">Ir para o estudo</a>
@@ -39,7 +42,6 @@
         <a href="#monitoramento"><span>04</span>Monitoramento</a>
         <a href="#evidencias"><span>05</span>Evidências</a>
       </nav>
-      <p class="note">Trabalho individual desenvolvido com orientação docente e aprovado na pós-graduação da XP Educação.</p>
     </aside>
     <main>
       {{ content }}
@@ -63,26 +65,5 @@
       <a href="#inicio">Voltar ao início ↑</a>
     </div>
   </footer>
-  <script>
-    const demo = document.querySelector('#demonstracao video');
-    document.querySelectorAll('[data-video-time]').forEach(link => {
-      link.addEventListener('click', () => {
-        demo.currentTime = Number(link.dataset.videoTime);
-        demo.play().catch(() => demo.focus());
-      });
-    });
-
-    const links = [...document.querySelectorAll('nav a')];
-    const sections = links.map(link => document.querySelector(link.hash));
-    function showSection() {
-      const current = sections.filter(section => section.getBoundingClientRect().top <= innerHeight * .35).length;
-      links.forEach((link, index) => {
-        if (index === Math.max(0, current - 1)) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      });
-    }
-    window.addEventListener('scroll', showSection, {passive: true});
-    showSection();
-  </script>
 </body>
 </html>
